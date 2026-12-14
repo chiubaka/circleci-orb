@@ -19,7 +19,7 @@ fi
 verify_deletions=${VERIFY_CHANGESET_DELETIONS:-false}
 verify_lower=$(printf '%s' "$verify_deletions" | tr '[:upper:]' '[:lower:]')
 if [[ "$verify_lower" == "true" ]] || [[ "$verify_lower" == "1" ]]; then
-  if ! git show --pretty=format: --name-status HEAD | grep -qE '^D\s+\.changeset/'; then
+  if ! grep -qE '^D\s+\.changeset/' < <(git show --pretty=format: --name-status HEAD); then
     echo "assertReleaseMerge: VERIFY_CHANGESET_DELETIONS is true but HEAD has no deleted paths under .changeset/." >&2
     exit 1
   fi

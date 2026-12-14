@@ -24,6 +24,37 @@ else
   fi
 fi
 
+# Install (read): GITHUB_READ_PACKAGES_TOKEN, then legacy GITHUB_TOKEN.
+# Publish: GITHUB_WRITE_PACKAGES_TOKEN first so a read-only install token does not
+# poison the npmrc used for publish; then GITHUB_TOKEN; then GITHUB_READ_PACKAGES_TOKEN.
+# Sets packages_token and packages_token_source (read|write|github_token).
+resolve_github_packages_token() {
+  local access_lower=$1
+  packages_token=
+  packages_token_source=
+
+  if [[ "$access_lower" == "publish" ]]; then
+    if [[ -n "${GITHUB_WRITE_PACKAGES_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_WRITE_PACKAGES_TOKEN
+      packages_token_source="write"
+    elif [[ -n "${GITHUB_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_TOKEN
+      packages_token_source="github_token"
+    elif [[ -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_READ_PACKAGES_TOKEN
+      packages_token_source="read"
+    fi
+  else
+    if [[ -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_READ_PACKAGES_TOKEN
+      packages_token_source="read"
+    elif [[ -n "${GITHUB_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_TOKEN
+      packages_token_source="github_token"
+    fi
+  fi
+}
+
 case "$registry_backend" in
   npmjs)
     if [[ -n "${NPM_TOKEN:-}" ]]; then
@@ -45,25 +76,22 @@ case "$registry_backend" in
     fi
     ;;
   github-packages)
-    # Install (read): prefer GITHUB_PACKAGES_READ_TOKEN, then deprecated GITHUB_PACKAGES_TOKEN,
-    # then legacy GITHUB_TOKEN. Publish: prefer write-capable GITHUB_PACKAGES_TOKEN / GITHUB_TOKEN
-    # so a read-only GITHUB_PACKAGES_READ_TOKEN does not poison the npmrc used for publish.
     registry_access=${REGISTRY_ACCESS:-read}
     access_lower=$(printf '%s' "$registry_access" | tr '[:upper:]' '[:lower:]')
-    if [[ "$access_lower" == "publish" ]]; then
-      packages_token="${GITHUB_PACKAGES_TOKEN:-${GITHUB_TOKEN:-${GITHUB_PACKAGES_READ_TOKEN:-}}}"
-    else
-      packages_token="${GITHUB_PACKAGES_READ_TOKEN:-${GITHUB_PACKAGES_TOKEN:-${GITHUB_TOKEN:-}}}"
-    fi
+    resolve_github_packages_token "$access_lower"
     if [[ -z "$packages_token" ]]; then
-      echo "setupNpmRegistryAuth: GITHUB_PACKAGES_READ_TOKEN must be set when registry-backend is github-packages (GITHUB_PACKAGES_TOKEN and GITHUB_TOKEN remain legacy fallbacks)." >&2
+      echo "setupNpmRegistryAuth: GITHUB_READ_PACKAGES_TOKEN (install) or GITHUB_WRITE_PACKAGES_TOKEN (publish) must be set when registry-backend is github-packages." >&2
+      echo "Legacy fallback: GITHUB_TOKEN." >&2
       echo "Grant read:packages for install-only jobs; add write:packages (and repo scope as needed) for publishing." >&2
-      echo "GitHub App installation tokens (ghs_…) are not a packages-read credential; mint after install or preserve the pre-mint token as GITHUB_PACKAGES_READ_TOKEN." >&2
+      echo "GitHub App installation tokens (ghs_…) are not a packages credential; mint after install or preserve the pre-mint token as GITHUB_READ_PACKAGES_TOKEN." >&2
       exit 1
     fi
-    if [[ "$packages_token" == ghs_* && -z "${GITHUB_PACKAGES_READ_TOKEN:-}" && -z "${GITHUB_PACKAGES_TOKEN:-}" ]]; then
+    # Reject installation tokens only when the resolver selected GITHUB_TOKEN.
+    # An explicit packages credential (read/write) is accepted even if a ghs_
+    # GITHUB_TOKEN is also present.
+    if [[ "$packages_token" == ghs_* && "$packages_token_source" == "github_token" ]]; then
       echo "setupNpmRegistryAuth: GITHUB_TOKEN is a GitHub App installation token (ghs_…), which cannot download private packages owned by another org." >&2
-      echo "Provide a packages-read token as GITHUB_PACKAGES_READ_TOKEN (e.g. github-packages-read context), or set GITHUB_PACKAGES_TOKEN / GITHUB_TOKEN as a legacy fallback. Prefer minting after install." >&2
+      echo "Provide GITHUB_READ_PACKAGES_TOKEN (e.g. github-packages-read context) or GITHUB_WRITE_PACKAGES_TOKEN for publish. Prefer minting after install." >&2
       exit 1
     fi
     {

@@ -3,9 +3,9 @@ description: >
   GitHub Packages (npm.pkg.github.com). For GitHub Packages, only the configured
   scope (default @chiubaka) is routed to npm.pkg.github.com; public packages still
   resolve from the default registry. Prefer a CircleCI context named
-  github-packages-read that exposes GITHUB_PACKAGES_READ_TOKEN (read:packages for
-  installs). write:packages (plus contents:read where needed) remains a separate
-  publish credential concern.
+  github-packages-read that exposes GITHUB_READ_PACKAGES_TOKEN (read:packages for
+  installs). Prefer GITHUB_WRITE_PACKAGES_TOKEN (write:packages, plus contents:read
+  where needed) for publish jobs.
 
 parameters:
   registry-backend:
@@ -17,8 +17,7 @@ parameters:
     description: >
       npmjs: append //registry.npmjs.org/:_authToken using NPM_TOKEN.
       github-packages: map @<owner> to npm.pkg.github.com and authenticate with
-      GITHUB_PACKAGES_READ_TOKEN (preferred), deprecated GITHUB_PACKAGES_TOKEN, or
-      legacy GITHUB_TOKEN.
+      GITHUB_READ_PACKAGES_TOKEN / GITHUB_WRITE_PACKAGES_TOKEN, or legacy GITHUB_TOKEN.
   owner:
     type: string
     default: chiubaka
@@ -38,10 +37,10 @@ parameters:
     default: read
     description: >
       Controls tokenless npmjs behavior when NPM_TOKEN is not set and GitHub Packages token selection.
-      read: allow npmjs public installs without writing auth lines; prefer GITHUB_PACKAGES_READ_TOKEN for
+      read: allow npmjs public installs without writing auth lines; prefer GITHUB_READ_PACKAGES_TOKEN for
       GitHub Packages installs.
-      publish: require auth for npmjs (NPM_TOKEN); for GitHub Packages prefer GITHUB_PACKAGES_TOKEN or
-      GITHUB_TOKEN (write:packages) over a read-only GITHUB_PACKAGES_READ_TOKEN so the same npmrc can publish.
+      publish: require auth for npmjs (NPM_TOKEN); for GitHub Packages prefer GITHUB_WRITE_PACKAGES_TOKEN
+      (then legacy GITHUB_TOKEN) over a read-only install token so the same npmrc can publish.
   npmrc-path:
     type: string
     default: ""
