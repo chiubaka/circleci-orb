@@ -34,6 +34,9 @@ jobs:
           name: Install gettext (envsubst)
           command: sudo apt-get update -qq && sudo apt-get install -y -qq gettext-base
       - node/install:
+          # Pin away from floating "latest LTS" so corepack remains available for pnpm.
+          # Node 26.x LTS briefly broke this job with `corepack: command not found`.
+          node-version: "24"
           install-yarn: false
       - run:
           name: Enable pnpm
