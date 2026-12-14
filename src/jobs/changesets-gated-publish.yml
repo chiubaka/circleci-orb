@@ -123,7 +123,7 @@ parameters:
     description: >
       When true (default), mint or resolve GITHUB_TOKEN after setup/install and before
       git/gh steps. Prefer this over a pre-steps mint so pnpm install keeps
-      GITHUB_PACKAGES_READ_TOKEN (or legacy packages-read fallbacks). A pre-step mint
+      GITHUB_READ_PACKAGES_TOKEN (or legacy packages-read fallbacks). A pre-step mint
       is unnecessary.
   always-auth:
     type: boolean

@@ -22,7 +22,7 @@ if [[ -n "${GITHUB_TOKEN:-}" ]]; then
   fi
 fi
 
-if git ls-remote --tags origin "refs/tags/${tag}" | grep -q .; then
+if grep -q . < <(git ls-remote --tags origin "refs/tags/${tag}"); then
   echo "Tag ${tag} already exists on origin; nothing to do."
   exit 0
 fi
