@@ -24,31 +24,34 @@ else
   fi
 fi
 
-# True when a dedicated packages credential the resolver can select for this access
-# mode is set (preferred or deprecated). Install must not count WRITE-only envs.
-github_packages_env_set() {
-  local access_lower=$1
-  if [[ "$access_lower" == "publish" ]]; then
-    [[ -n "${GITHUB_WRITE_PACKAGES_TOKEN:-}" ||
-      -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ||
-      -n "${GITHUB_PACKAGES_READ_TOKEN:-}" ||
-      -n "${GITHUB_PACKAGES_TOKEN:-}" ]]
-  else
-    [[ -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ||
-      -n "${GITHUB_PACKAGES_READ_TOKEN:-}" ||
-      -n "${GITHUB_PACKAGES_TOKEN:-}" ]]
-  fi
-}
-
-# Install (read): GITHUB_READ_PACKAGES_TOKEN, then deprecated read/catch-all aliases, then
-# legacy GITHUB_TOKEN. Publish: GITHUB_WRITE_PACKAGES_TOKEN first so a read-only install
-# token does not poison the npmrc used for publish.
+# Install (read): GITHUB_READ_PACKAGES_TOKEN, then legacy GITHUB_TOKEN.
+# Publish: GITHUB_WRITE_PACKAGES_TOKEN first so a read-only install token does not
+# poison the npmrc used for publish; then GITHUB_TOKEN; then GITHUB_READ_PACKAGES_TOKEN.
+# Sets packages_token and packages_token_source (read|write|github_token).
 resolve_github_packages_token() {
   local access_lower=$1
+  packages_token=
+  packages_token_source=
+
   if [[ "$access_lower" == "publish" ]]; then
-    printf '%s' "${GITHUB_WRITE_PACKAGES_TOKEN:-${GITHUB_PACKAGES_TOKEN:-${GITHUB_TOKEN:-${GITHUB_READ_PACKAGES_TOKEN:-${GITHUB_PACKAGES_READ_TOKEN:-}}}}}"
+    if [[ -n "${GITHUB_WRITE_PACKAGES_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_WRITE_PACKAGES_TOKEN
+      packages_token_source="write"
+    elif [[ -n "${GITHUB_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_TOKEN
+      packages_token_source="github_token"
+    elif [[ -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_READ_PACKAGES_TOKEN
+      packages_token_source="read"
+    fi
   else
-    printf '%s' "${GITHUB_READ_PACKAGES_TOKEN:-${GITHUB_PACKAGES_READ_TOKEN:-${GITHUB_PACKAGES_TOKEN:-${GITHUB_TOKEN:-}}}}"
+    if [[ -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_READ_PACKAGES_TOKEN
+      packages_token_source="read"
+    elif [[ -n "${GITHUB_TOKEN:-}" ]]; then
+      packages_token=$GITHUB_TOKEN
+      packages_token_source="github_token"
+    fi
   fi
 }
 
@@ -75,17 +78,20 @@ case "$registry_backend" in
   github-packages)
     registry_access=${REGISTRY_ACCESS:-read}
     access_lower=$(printf '%s' "$registry_access" | tr '[:upper:]' '[:lower:]')
-    packages_token=$(resolve_github_packages_token "$access_lower")
+    resolve_github_packages_token "$access_lower"
     if [[ -z "$packages_token" ]]; then
       echo "setupNpmRegistryAuth: GITHUB_READ_PACKAGES_TOKEN (install) or GITHUB_WRITE_PACKAGES_TOKEN (publish) must be set when registry-backend is github-packages." >&2
-      echo "Deprecated fallbacks: GITHUB_PACKAGES_READ_TOKEN, GITHUB_PACKAGES_TOKEN; legacy: GITHUB_TOKEN." >&2
+      echo "Legacy fallback: GITHUB_TOKEN." >&2
       echo "Grant read:packages for install-only jobs; add write:packages (and repo scope as needed) for publishing." >&2
       echo "GitHub App installation tokens (ghs_…) are not a packages credential; mint after install or preserve the pre-mint token as GITHUB_READ_PACKAGES_TOKEN." >&2
       exit 1
     fi
-    if [[ "$packages_token" == ghs_* ]] && ! github_packages_env_set "$access_lower"; then
+    # Reject installation tokens only when the resolver selected GITHUB_TOKEN.
+    # An explicit packages credential (read/write) is accepted even if a ghs_
+    # GITHUB_TOKEN is also present.
+    if [[ "$packages_token" == ghs_* && "$packages_token_source" == "github_token" ]]; then
       echo "setupNpmRegistryAuth: GITHUB_TOKEN is a GitHub App installation token (ghs_…), which cannot download private packages owned by another org." >&2
-      echo "Provide GITHUB_READ_PACKAGES_TOKEN (e.g. github-packages-read context) or GITHUB_WRITE_PACKAGES_TOKEN for publish; deprecated/legacy fallbacks remain. Prefer minting after install." >&2
+      echo "Provide GITHUB_READ_PACKAGES_TOKEN (e.g. github-packages-read context) or GITHUB_WRITE_PACKAGES_TOKEN for publish. Prefer minting after install." >&2
       exit 1
     fi
     {

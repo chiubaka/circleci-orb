@@ -17,8 +17,7 @@ parameters:
     description: >
       npmjs: append //registry.npmjs.org/:_authToken using NPM_TOKEN.
       github-packages: map @<owner> to npm.pkg.github.com and authenticate with
-      GITHUB_READ_PACKAGES_TOKEN / GITHUB_WRITE_PACKAGES_TOKEN (preferred), deprecated
-      GITHUB_PACKAGES_READ_TOKEN / GITHUB_PACKAGES_TOKEN, or legacy GITHUB_TOKEN.
+      GITHUB_READ_PACKAGES_TOKEN / GITHUB_WRITE_PACKAGES_TOKEN, or legacy GITHUB_TOKEN.
   owner:
     type: string
     default: chiubaka
@@ -41,8 +40,7 @@ parameters:
       read: allow npmjs public installs without writing auth lines; prefer GITHUB_READ_PACKAGES_TOKEN for
       GitHub Packages installs.
       publish: require auth for npmjs (NPM_TOKEN); for GitHub Packages prefer GITHUB_WRITE_PACKAGES_TOKEN
-      (then deprecated GITHUB_PACKAGES_TOKEN / legacy GITHUB_TOKEN) over a read-only install token so the
-      same npmrc can publish.
+      (then legacy GITHUB_TOKEN) over a read-only install token so the same npmrc can publish.
   npmrc-path:
     type: string
     default: ""

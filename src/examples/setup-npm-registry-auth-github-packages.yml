@@ -1,8 +1,7 @@
 description: >
   Route @chiubaka scoped packages to GitHub Packages using GITHUB_READ_PACKAGES_TOKEN
   from a github-packages-read context (read:packages for install). Public packages still
-  use the default npm registry. GITHUB_PACKAGES_READ_TOKEN / GITHUB_PACKAGES_TOKEN and GITHUB_TOKEN remain legacy
-  fallbacks for one release window.
+  use the default npm registry. GITHUB_TOKEN remains a legacy packages fallback.
 
 usage:
   version: 2.1
