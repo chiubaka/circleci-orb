@@ -181,6 +181,16 @@ _unset_packages_envs() {
   assert_output --partial 'GITHUB_READ_PACKAGES_TOKEN'
 }
 
+@test "read access rejects ghs_ GITHUB_TOKEN even when only GITHUB_WRITE_PACKAGES_TOKEN is set" {
+  run env -u GITHUB_READ_PACKAGES_TOKEN -u GITHUB_PACKAGES_READ_TOKEN -u GITHUB_PACKAGES_TOKEN \
+    NPMRC_PATH="$NPMRC_PATH" REGISTRY_BACKEND=github-packages REGISTRY_ACCESS=read \
+    GITHUB_TOKEN=ghs_minted GITHUB_WRITE_PACKAGES_TOKEN=ghp_write_only \
+    setupNpmRegistryAuth.sh
+
+  assert_failure
+  assert_output --partial 'installation token'
+}
+
 @test "fails on unknown registry backend" {
   NPMRC_PATH=$NPMRC_PATH REGISTRY_BACKEND=other NPM_TOKEN=x run setupNpmRegistryAuth.sh
 

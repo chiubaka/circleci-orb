@@ -24,12 +24,20 @@ else
   fi
 fi
 
-# True when any dedicated packages credential env is set (preferred or deprecated).
+# True when a dedicated packages credential the resolver can select for this access
+# mode is set (preferred or deprecated). Install must not count WRITE-only envs.
 github_packages_env_set() {
-  [[ -n "${GITHUB_WRITE_PACKAGES_TOKEN:-}" ||
-    -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ||
-    -n "${GITHUB_PACKAGES_READ_TOKEN:-}" ||
-    -n "${GITHUB_PACKAGES_TOKEN:-}" ]]
+  local access_lower=$1
+  if [[ "$access_lower" == "publish" ]]; then
+    [[ -n "${GITHUB_WRITE_PACKAGES_TOKEN:-}" ||
+      -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ||
+      -n "${GITHUB_PACKAGES_READ_TOKEN:-}" ||
+      -n "${GITHUB_PACKAGES_TOKEN:-}" ]]
+  else
+    [[ -n "${GITHUB_READ_PACKAGES_TOKEN:-}" ||
+      -n "${GITHUB_PACKAGES_READ_TOKEN:-}" ||
+      -n "${GITHUB_PACKAGES_TOKEN:-}" ]]
+  fi
 }
 
 # Install (read): GITHUB_READ_PACKAGES_TOKEN, then deprecated read/catch-all aliases, then
@@ -75,7 +83,7 @@ case "$registry_backend" in
       echo "GitHub App installation tokens (ghs_…) are not a packages credential; mint after install or preserve the pre-mint token as GITHUB_READ_PACKAGES_TOKEN." >&2
       exit 1
     fi
-    if [[ "$packages_token" == ghs_* ]] && ! github_packages_env_set; then
+    if [[ "$packages_token" == ghs_* ]] && ! github_packages_env_set "$access_lower"; then
       echo "setupNpmRegistryAuth: GITHUB_TOKEN is a GitHub App installation token (ghs_…), which cannot download private packages owned by another org." >&2
       echo "Provide GITHUB_READ_PACKAGES_TOKEN (e.g. github-packages-read context) or GITHUB_WRITE_PACKAGES_TOKEN for publish; deprecated/legacy fallbacks remain. Prefer minting after install." >&2
       exit 1
