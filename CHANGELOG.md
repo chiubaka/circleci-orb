@@ -1,5 +1,12 @@
 # @chiubaka/circleci-orb
 
+## 0.27.0
+
+### Breaking Changes
+
+- Rename CircleCI contexts to `github-read-packages` / `github-write-packages` (replacing `github-packages-read` / `github-packages-publish`) with no dual-name window.
+- Require `GITHUB_READ_PACKAGES_TOKEN` / `GITHUB_WRITE_PACKAGES_TOKEN` for GitHub Packages auth; remove `GITHUB_PACKAGES_READ_TOKEN` and `GITHUB_PACKAGES_TOKEN`.
+
 ## 0.26.0
 
 ### Improvements
