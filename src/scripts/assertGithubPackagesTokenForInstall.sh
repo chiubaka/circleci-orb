@@ -11,7 +11,7 @@ github_token="${GITHUB_TOKEN:-}"
 
 packages_read_message() {
   echo "assertGithubPackagesTokenForInstall: a packages-read token is required for pnpm install of private GitHub Packages." >&2
-  echo "assertGithubPackagesTokenForInstall: provide GITHUB_READ_PACKAGES_TOKEN from a github-packages-read context (preferred), or legacy GITHUB_TOKEN." >&2
+  echo "assertGithubPackagesTokenForInstall: provide GITHUB_READ_PACKAGES_TOKEN from a github-read-packages context (preferred), or legacy GITHUB_TOKEN." >&2
   echo "assertGithubPackagesTokenForInstall: GitHub App credentials (GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY / GITHUB_APP_INSTALLATION_ID) mint an installation token for git push and gh — they are not a packages-read credential." >&2
   echo "assertGithubPackagesTokenForInstall: prefer minting after install (job parameter mint-github-token: true) so install keeps the packages-read token." >&2
 }

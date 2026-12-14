@@ -4,7 +4,7 @@ description: >
   Skips cleanly when there are no bumps (e.g. empty or verification-only changesets). Filter the
   workflow to primary-branch only on the client side. By default mints GITHUB_TOKEN after
   setup/install (mint-github-token: true) so packages-read auth survives pnpm install; a
-  pre-steps mint is unnecessary. Requires GITHUB_READ_PACKAGES_TOKEN (github-packages-read
+  pre-steps mint is unnecessary. Requires GITHUB_READ_PACKAGES_TOKEN (github-read-packages
   context) for private GitHub Packages plus app credentials or a write-capable token for
   the release PR.
 

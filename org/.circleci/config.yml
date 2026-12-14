@@ -10,4 +10,4 @@ workflows:
           name: lint-markdown
           primary-branch: master
           context:
-            - github-packages-read
+            - github-read-packages

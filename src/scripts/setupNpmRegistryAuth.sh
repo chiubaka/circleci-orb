@@ -91,7 +91,7 @@ case "$registry_backend" in
     # GITHUB_TOKEN is also present.
     if [[ "$packages_token" == ghs_* && "$packages_token_source" == "github_token" ]]; then
       echo "setupNpmRegistryAuth: GITHUB_TOKEN is a GitHub App installation token (ghs_…), which cannot download private packages owned by another org." >&2
-      echo "Provide GITHUB_READ_PACKAGES_TOKEN (e.g. github-packages-read context) or GITHUB_WRITE_PACKAGES_TOKEN for publish. Prefer minting after install." >&2
+      echo "Provide GITHUB_READ_PACKAGES_TOKEN (e.g. github-read-packages context) or GITHUB_WRITE_PACKAGES_TOKEN for publish. Prefer minting after install." >&2
       exit 1
     fi
     {

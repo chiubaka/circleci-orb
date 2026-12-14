@@ -28,7 +28,7 @@ usage:
     publish:
       jobs:
         - chiubaka/changesets-gated-publish:
-            context: [github-packages-publish]
+            context: [github-write-packages]
             create-github-release: true
             release-notes-grouping: category
             filters:

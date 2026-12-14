@@ -75,7 +75,7 @@ usage:
   #           - equal: [true, << pipeline.parameters.run-changesets-publish >>]
   #       jobs:
   #         - chiubaka/changesets-gated-publish:
-  #             context: [github-packages-publish]
+  #             context: [github-write-packages]
   #             create-github-release: false
   #             promotion-tag-prefix: staging
   #             release-notes-grouping: category
