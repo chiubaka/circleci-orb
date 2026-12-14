@@ -1,6 +1,6 @@
 description: >
   Route @chiubaka scoped packages to GitHub Packages using GITHUB_READ_PACKAGES_TOKEN
-  from a github-packages-read context (read:packages for install). Public packages still
+  from a github-read-packages context (read:packages for install). Public packages still
   use the default npm registry. GITHUB_TOKEN remains a legacy packages fallback.
 
 usage:
@@ -25,4 +25,4 @@ usage:
       jobs:
         - install:
             context:
-              - github-packages-read
+              - github-read-packages

@@ -11,7 +11,7 @@ description: >
   A pre-step mint is unnecessary for those jobs and replaces packages-read auth
   before install; if you still mint early, mintGithubToken preserves the previous
   GITHUB_TOKEN as GITHUB_READ_PACKAGES_TOKEN so install can use it. Prefer providing
-  install auth as GITHUB_READ_PACKAGES_TOKEN (e.g. github-packages-read context) so it
+  install auth as GITHUB_READ_PACKAGES_TOKEN (e.g. github-read-packages context) so it
   never collides with minted GITHUB_TOKEN.
 
 parameters:

@@ -1,8 +1,8 @@
 description: >
   Library monorepo release using the publish job with GitHub Packages auth (ADR 0034), Changesets
   (org ADR 0024, related 0023–0028), default build:ci, and pnpm exec changeset publish (install
-  @changesets/cli). Provide GITHUB_READ_PACKAGES_TOKEN (read:packages) via github-packages-read for
-  install, and GITHUB_WRITE_PACKAGES_TOKEN (write:packages) via github-packages-publish for publish;
+  @changesets/cli). Provide GITHUB_READ_PACKAGES_TOKEN (read:packages) via github-read-packages for
+  install, and GITHUB_WRITE_PACKAGES_TOKEN (write:packages) via github-write-packages for publish;
   GITHUB_TOKEN remains a legacy fallback. Optional: set publish-script to ci:publish if the repo
   wraps publish in a script.
 
@@ -16,8 +16,8 @@ usage:
       jobs:
         - chiubaka/publish:
             context:
-              - github-packages-publish
-              - github-packages-read
+              - github-write-packages
+              - github-read-packages
             filters:
               branches:
                 only: master
