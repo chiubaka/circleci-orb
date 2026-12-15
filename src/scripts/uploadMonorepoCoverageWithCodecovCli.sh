@@ -371,14 +371,26 @@ collect_meaningful_coverage_report_files() {
   done
 }
 
-# Path suitable for Codecov --file: relative to the package coverage dir when possible.
+# Path suitable for Codecov --file.
+# Codecov CLI resolves --file against process CWD (monorepo root) when building its
+# multipart include regex (Path(file).resolve()). A basename like "lcov.info" therefore
+# looks for $PWD/lcov.info and misses $package_coverage_dir/lcov.info under --dir.
+# Always pass a path relative to monorepo_root (or absolute) so resolve() matches the
+# real report file.
 coverage_report_upload_path() {
   local report_file="$1"
-  local package_coverage_dir="$2"
-  if [[ "$report_file" == "$package_coverage_dir/"* ]]; then
-    printf '%s' "${report_file#"$package_coverage_dir/"}"
+  local absolute_report_file
+
+  if [[ "$report_file" == /* ]]; then
+    absolute_report_file="$report_file"
   else
-    printf '%s' "$report_file"
+    absolute_report_file="$(cd "$(dirname "$report_file")" && pwd)/$(basename "$report_file")"
+  fi
+
+  if [[ "$absolute_report_file" == "$monorepo_root/"* ]]; then
+    printf '%s' "${absolute_report_file#"$monorepo_root/"}"
+  else
+    printf '%s' "$absolute_report_file"
   fi
 }
 
