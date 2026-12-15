@@ -384,7 +384,7 @@ coverage_report_upload_path() {
   if [[ "$report_file" == /* ]]; then
     absolute_report_file="$report_file"
   else
-    absolute_report_file="$(cd "$(dirname "$report_file")" && pwd)/$(basename "$report_file")"
+    absolute_report_file="$(CDPATH='' cd -- "$(dirname "$report_file")" && pwd)/$(basename "$report_file")"
   fi
 
   if [[ "$absolute_report_file" == "$monorepo_root/"* ]]; then
