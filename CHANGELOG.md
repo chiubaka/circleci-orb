@@ -1,5 +1,11 @@
 # @chiubaka/circleci-orb
 
+## 0.27.1
+
+### Bug Fixes
+
+- Pass monorepo-root-relative paths to Codecov `--file` so disabled-search uploads find per-package LCOV reports.
+
 ## 0.27.0
 
 ### Breaking Changes
